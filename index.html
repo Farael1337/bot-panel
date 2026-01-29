@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Панель бота</title>
+    <style>
+        body { background: #0f0f23; color: white; font-family: Arial; padding: 20px; }
+        .bot { background: #1a1a2e; padding: 15px; margin: 10px; border-radius: 10px; }
+        button { background: #7289da; color: white; border: none; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>🤖 Панель управления ботом</h1>
+    <div id="bots">Загрузка...</div>
+    <script>
+        // Замени этот адрес на IP своего сервера!
+        const SERVER = "http://ТВОЙ_IP:5000";
+        
+        async function loadBots() {
+            try {
+                const response = await fetch(SERVER + "/api/bots");
+                const bots = await response.json();
+                
+                document.getElementById('bots').innerHTML = bots.map(bot => `
+                    <div class="bot">
+                        <h3>${bot.name}</h3>
+                        <button onclick="restartBot('${bot.id}')">🔄 Перезагрузить</button>
+                        <button onclick="editBot('${bot.id}')">✏️ Редактировать</button>
+                    </div>
+                `).join('');
+            } catch {
+                document.getElementById('bots').innerHTML = "❌ Не могу подключиться к серверу";
+            }
+        }
+        
+        async function restartBot(botId) {
+            await fetch(SERVER + `/api/bot/${botId}/restart`, { method: 'POST' });
+            alert("Бот перезагружается!");
+        }
+        
+        loadBots();
+    </script>
+</body>
+</html>
